@@ -41,7 +41,7 @@ import { MorphLoader } from "./components/morph-loader";
 />;
 ```
 
-`duration` controls one complete left-to-right sweep in milliseconds. By default each non-space character adds 400 ms, with a minimum of 1600 ms. The word remains readable throughout; the animation never replaces the entire label with dots.
+`duration` controls one complete left-to-right sweep in milliseconds. By default each non-space character adds 180 ms, matching the other stepped loaders (1.8 seconds for “Loading...”). The word remains readable throughout; the animation never replaces the entire label with dots.
 
 ## Run locally
 
@@ -63,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Four square MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, and an experimental goo study. All use Geist Bold on black. Each is 1080×1080, H.264, 50 fps, 8 seconds (morph), 7.56 seconds (drop and goo), or 13.86 seconds (collection), with no audio.
+Four square MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, and an experimental goo study. All use Geist Bold on black. Each is 1080×1080, H.264, 50 fps, 7.2 seconds (morph), 7.56 seconds (drop and goo), or 13.86 seconds (collection), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 

@@ -8,6 +8,8 @@ type Glyph = {
 };
 const glyphs: Record<string, Glyph> = glyphData;
 
+export const LOADER_STEP_MS = 180;
+
 // Solve a cubic Bézier by x, rather than treating its parameter as elapsed time.
 function curve(t: number, x1: number, y1: number, x2: number, y2: number) {
   if (t <= 0 || t >= 1) return t <= 0 ? 0 : 1;
@@ -92,7 +94,7 @@ export function MorphLoader({
   const cycle =
     duration && Number.isFinite(duration) && duration > 0
       ? duration
-      : Math.max(1600, (outlines?.count || 1) * 400);
+      : Math.max(1, outlines?.count || 0) * LOADER_STEP_MS;
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
     if (!outlines || !outlines.count || !ref.current) return;

@@ -2,9 +2,7 @@
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import "./text-loader.css";
-import { MorphLoader } from "./morph-loader";
-
-const STEP_MS = 180;
+import { MorphLoader, LOADER_STEP_MS } from "./morph-loader";
 
 export type Variant =
   | "morph"
@@ -50,7 +48,7 @@ export function TextLoader({
       return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
-    const timer = setInterval(() => setStep((s) => s + 1), STEP_MS);
+    const timer = setInterval(() => setStep((s) => s + 1), LOADER_STEP_MS);
     return () => clearInterval(timer);
   }, [loading, variant]);
 

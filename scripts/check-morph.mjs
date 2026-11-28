@@ -21,6 +21,7 @@ async function seek(time) {
 }
 const initial = await seek(0);
 assert.equal(initial.length, 10);
+assert.equal(cycle, 1800, "morph sweep matches the 180 ms per-character cadence");
 const seen = new Set();
 const visits = [];
 for (let t = 10; t < cycle; t += 20) {
