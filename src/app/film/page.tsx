@@ -12,6 +12,6 @@ export default function Film() {
     return () => preference.removeEventListener("change", update);
   }, []);
   return <main style={{height:"100dvh",display:"grid",placeItems:"center",background:"black"}}>
-    <video ref={video} loop muted playsInline controls aria-label="Inkling: continuous text loader" style={{width:"100%",height:"100%",objectFit:"contain"}} src="../films/inkling-connected.mp4" />
+    <video ref={video} loop muted playsInline controls aria-label="Inkling: looping goo text loader" style={{width:"100%",height:"100%",objectFit:"contain"}} src="../films/inkling-goo.mp4" />
   </main>;
 }

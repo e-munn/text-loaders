@@ -121,7 +121,8 @@
   font-weight: 600;
   font-display: block;
 }
-.studio.sequence .studio-hero {
+.studio.sequence .studio-hero,
+.studio.goo .studio-hero {
   font-size: 9.5vw;
   font-weight: 600;
   letter-spacing: 0.04em;

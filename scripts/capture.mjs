@@ -47,7 +47,9 @@ for (const mode of (
           4
         : mode === "collection"
           ? 693
-          : 378;
+          : mode === "goo"
+            ? 360 // Four exact 1.8-second passes through Loading... at 50 fps.
+            : 378;
   for (let frame = 0; frame < frameCount; frame++) {
     if (mode === "sequence")
       await page.evaluate(

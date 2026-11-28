@@ -63,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist Bold on black. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop and goo), 13.86 seconds (collection), or 4.5 seconds (sequence), with no audio.
+Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist on black; the initial goo video uses smaller Semibold text. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop), 7.2 seconds (goo), 13.86 seconds (collection), or 4.5 seconds (sequence), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 
@@ -93,6 +93,8 @@ The current sequence is one continuous word, rendered in Geist Semibold: goo, fi
 
 ## Launch film
 
-[Watch the current continuous loop](https://e-munn.github.io/text-loaders/film/). The previous vapor film remains in `media/inkling-vapor-sequence.mp4`: vapor formation → goo → staggered text → fill → staggered text → dot → vapor dissolution. The 4:3, 60 fps film is 11.85 seconds and loops through a clean black frame.
+The initial post video now renders the unmodified `<TextLoader text="Loading..." loading variant="goo" />`: 180 ms per character, four 1.8-second passes, no extra transitions.
+
+[Watch the current goo loop](https://e-munn.github.io/text-loaders/film/). The previous vapor film remains in `media/inkling-vapor-sequence.mp4`: vapor formation → goo → staggered text → fill → staggered text → dot → vapor dissolution. The 4:3, 60 fps film is 11.85 seconds and loops through a clean black frame.
 
 The vapor entrance and exit are rendered using the user-supplied [React Bits Pro Vapor Type](https://pro.reactbits.dev/docs/components/vapor-type) component. That proprietary component is **not part of the copyable loader library**; only the finished video is included here. The private rendering source is excluded from Git.

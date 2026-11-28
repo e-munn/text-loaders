@@ -11,7 +11,7 @@ export default function Studio() {
   const collection: Variant[] = ["drop", "dot", "scramble", "underline"];
   return (
     <main className={`studio ${mode}`} data-ready={mode}>
-      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && (
+      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && mode !== "goo" && (
         <header>
           <span className="studio-brand">inkling</span>
           <span>
@@ -41,14 +41,14 @@ export default function Studio() {
             <TextLoader text="Loading..." loading variant="morph" />
           ) : (
             <TextLoader
-              text="Loading"
+              text={mode === "goo" ? "Loading..." : "Loading"}
               loading
               variant={mode === "goo" ? "goo" : "drop"}
             />
           )}
         </div>
       )}
-      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && (
+      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && mode !== "goo" && (
         <footer>
           <span>Loading, inside the letters.</span>
           <span>React + CSS ↗</span>
