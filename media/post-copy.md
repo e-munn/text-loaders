@@ -23,3 +23,9 @@ inkling-goo.mp4 explores the goo variant in Geist Bold. Treat it as a font-speci
 # Sequential teaser option
 
 Video: inkling-sequence.mp4 — 04 goo → 09 fill → 03 dot, one sweep each, a readable hold, and a small sliding number between styles, 4:3 landscape.
+
+# Vapor launch film
+
+Video: inkling-vapor-sequence.mp4 — vapor → goo → staggered text → fill → staggered text → dot → reverse vapor. 4:3, 11.85 seconds, 60 fps.
+
+Suggested caption: “something is loading.”

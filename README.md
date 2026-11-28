@@ -90,3 +90,9 @@ To regenerate outlines after changing the bundled font: install Python `fonttool
 MIT.
 
 The sequence plays goo, fill, and dot once each using the supplied React Bits TextType example’s 75 ms character stagger and 1500 ms readable hold. A small 04 → 09 → 03 counter rises over 480 ms, with 20 ms to settle before the next loader. This studio-specific timing leaves the library’s default 180 ms cadence unchanged. Set `stepMs` on `TextLoader` to customize stepped variants.
+
+## Launch film
+
+[Watch the vapor sequence](https://e-munn.github.io/text-loaders/film/): vapor formation → goo → staggered text → fill → staggered text → dot → vapor dissolution. The 4:3, 60 fps film is 11.85 seconds and loops through a clean black frame.
+
+The vapor entrance and exit are rendered using the user-supplied [React Bits Pro Vapor Type](https://pro.reactbits.dev/docs/components/vapor-type) component. That proprietary component is **not part of the copyable loader library**; only the finished video is included here. The private rendering source is excluded from Git.
