@@ -33,12 +33,15 @@ export function TextLoader({
   loading,
   variant = "dot",
   stepMs = LOADER_STEP_MS,
+  offset = 0,
 }: {
   text: string;
   loading: boolean;
   variant?: Variant;
   /** Milliseconds per character for stepped variants. */
   stepMs?: number;
+  /** Starting phase in character positions. */
+  offset?: number;
 }) {
   const [step, setStep] = useState(0);
   const cadence =
@@ -47,6 +50,9 @@ export function TextLoader({
   const letters = [...text];
   const goo = variant === "goo";
   const positions = letters.flatMap((char, i) => (char.trim() ? [i] : []));
+
+  const phaseOffset = Number.isFinite(offset) ? Math.trunc(offset) : 0;
+  const shiftedStep = step + ((phaseOffset % Math.max(1, positions.length)) + positions.length) % Math.max(1, positions.length);
 
   useEffect(() => {
     if (!loading || ["morph", "shimmer", "breathe", "ripple"].includes(variant))
@@ -63,17 +69,19 @@ export function TextLoader({
         text={text}
         loading={loading}
         duration={Math.max(1, positions.length) * cadence}
+        offset={phaseOffset}
       />
     );
 
   if (!loading || !positions.length) return <span>{text}</span>;
 
-  const current = positions[step % positions.length];
-  const previous = positions[(step + positions.length - 1) % positions.length];
+  const current = positions[shiftedStep % positions.length];
+  const previous = positions[(shiftedStep + positions.length - 1) % positions.length];
   const glyphs = GLYPHS[variant];
-  const style = goo
-    ? ({ "--text-loader-goo": `url(#${filterId})` } as CSSProperties)
-    : undefined;
+  const style = {
+    "--text-loader-phase": `${-phaseOffset * 90}ms`,
+    ...(goo ? { "--text-loader-goo": `url(#${filterId})` } : {}),
+  } as CSSProperties;
 
   return (
     <span className={`text-loader ${variant}`} aria-busy="true" style={style}>

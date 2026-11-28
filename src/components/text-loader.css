@@ -65,7 +65,7 @@
 
 /* Continuous: every letter runs the same loop, offset by its position. */
 .text-loader:is(.shimmer, .breathe, .ripple) > span[aria-hidden] {
-  animation: 1.2s calc(var(--i) * 90ms) infinite var(--text-loader-ease);
+  animation: 1.2s calc(var(--i) * 90ms + var(--text-loader-phase, 0ms)) infinite var(--text-loader-ease);
 }
 .text-loader.shimmer > span[aria-hidden] {
   animation-name: text-loader-shimmer;

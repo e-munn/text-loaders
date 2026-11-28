@@ -77,6 +77,8 @@ export type MorphLoaderProps = {
   loading?: boolean;
   /** Duration of one left-to-right sweep in milliseconds. */
   duration?: number;
+  /** Starting phase in character positions. */
+  offset?: number;
   className?: string;
   style?: CSSProperties;
 };
@@ -86,6 +88,7 @@ export function MorphLoader({
   text = "Loading...",
   loading = true,
   duration,
+  offset = 0,
   className,
   style,
 }: MorphLoaderProps) {
@@ -103,7 +106,9 @@ export function MorphLoader({
       start = performance.now();
     function draw(time: number) {
       // Keep letter boundaries identical to the other loaders: no eased master clock.
-      const travel = ((time % cycle) / cycle) * outlines!.count;
+      const count = outlines!.count;
+      const shift = Number.isFinite(offset) ? Math.trunc(offset) : 0;
+      const travel = ((((time % cycle) / cycle) * count + shift) % count + count) % count;
       const active = Math.floor(travel),
         phase = travel - active;
       // Complete the out-and-back swipe before advancing to the next character.
@@ -149,7 +154,7 @@ export function MorphLoader({
       preference.removeEventListener("change", update);
       window.removeEventListener("inkling:seek", seek);
     };
-  }, [outlines, loading, cycle]);
+  }, [outlines, loading, cycle, offset]);
   if (!outlines || !outlines.count)
     return (
       <span className={className} style={style}>

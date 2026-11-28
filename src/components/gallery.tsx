@@ -20,9 +20,9 @@ export function Gallery() {
   }
   return (
     <main className="gallery" aria-label="Text loader animations">
-      {variants.map((variant) => (
+      {variants.map((variant, index) => (
         <button className="preview" key={variant} onClick={() => void copy(variant)} aria-label={`Copy AI integration prompt for ${variant} loader`}>
-          <TextLoader text="Loading..." loading variant={variant} />
+          <TextLoader text="Loading..." loading variant={variant} offset={index} />
         </button>
       ))}
       <span className="sr-only" role="status">{status}</span>
