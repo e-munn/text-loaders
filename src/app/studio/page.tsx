@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { TextLoader, type Variant } from "../../components/text-loader";
 import "./studio.css";
+import { MorphLoader } from "../../components/morph-loader";
 export default function Studio() {
   const [mode, setMode] = useState("drop");
   useEffect(() => {
@@ -10,7 +11,7 @@ export default function Studio() {
   const collection: Variant[] = ["drop", "dot", "scramble", "underline"];
   return (
     <main className={`studio ${mode}`} data-ready={mode}>
-      {mode !== "drop" && (
+      {mode !== "drop" && mode !== "morph" && (
         <header>
           <span className="studio-brand">inkling</span>
           <span>
@@ -34,14 +35,18 @@ export default function Studio() {
         </div>
       ) : (
         <div className="studio-hero">
-          <TextLoader
-            text="Loading"
-            loading
-            variant={mode === "goo" ? "goo" : "drop"}
-          />
+          {mode === "morph" ? (
+            <MorphLoader />
+          ) : (
+            <TextLoader
+              text="Loading"
+              loading
+              variant={mode === "goo" ? "goo" : "drop"}
+            />
+          )}
         </div>
       )}
-      {mode !== "drop" && (
+      {mode !== "drop" && mode !== "morph" && (
         <footer>
           <span>Loading, inside the letters.</span>
           <span>React + CSS ↗</span>

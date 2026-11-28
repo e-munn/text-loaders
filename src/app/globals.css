@@ -198,5 +198,14 @@ footer {
   }
 }
 
-.pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; color: #99988f; }
-button:disabled { opacity: .35; cursor: default; }
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  color: #99988f;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

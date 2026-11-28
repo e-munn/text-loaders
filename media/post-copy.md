@@ -1,8 +1,8 @@
 # Post 1 — teaser
 
-Video: inkling-drop.mp4
+Video: inkling-morph.mp4 (or inkling-drop.mp4 as an alternative)
 
-> a little drop while you wait.
+> something is loading.
 
 No link. The video shows only “Loading”.
 
@@ -18,4 +18,4 @@ Video: inkling-collection.mp4
 
 # Optional study
 
-inkling-goo.mp4 explores the goo variant in bold Georgia. Treat it as a font-specific experiment.
+inkling-goo.mp4 explores the goo variant in Geist Bold. Treat it as a font-specific experiment.

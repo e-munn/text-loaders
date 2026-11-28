@@ -13,12 +13,12 @@ page.on("pageerror", (e) => errors.push(String(e)));
 const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
 await page.goto(origin);
 assert.equal(await page.locator(".tile").count(), 4);
-await page.getByRole("button", {name:"Next", exact:true}).click();
+await page.getByRole("button", { name: "Next", exact: true }).click();
 assert.equal(await page.locator(".tile").count(), 4);
-await page.getByRole("button", {name:"Next", exact:true}).click();
+await page.getByRole("button", { name: "Next", exact: true }).click();
 assert.equal(await page.locator(".tile").count(), 3);
-await page.getByRole("button", {name:"Previous", exact:true}).click();
-await page.getByRole("button", {name:"Previous", exact:true}).click();
+await page.getByRole("button", { name: "Previous", exact: true }).click();
+await page.getByRole("button", { name: "Previous", exact: true }).click();
 await page.getByLabel("Preview text").fill("Saving");
 assert.equal(
   await page.locator(".text-loader-label").first().textContent(),

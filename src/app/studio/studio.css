@@ -73,3 +73,43 @@
   border-color: #343a2e;
   color: #a7b397;
 }
+
+@font-face {
+  font-family: Geist;
+  src: url("../../assets/Geist-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+.studio {
+  background: #000;
+  color: #f4f4f2;
+  --fg: #f4f4f2;
+  --bg: #000;
+  --dim: #777;
+}
+.studio .studio-hero,
+.studio-grid section,
+.studio-brand {
+  font-family: Geist, sans-serif;
+  font-weight: 700;
+}
+.studio header,
+.studio footer {
+  border-color: #242424;
+  color: #959590;
+}
+.studio.goo {
+  background: #000;
+  --fg: #f4f4f2;
+  --bg: #000;
+  color: #f4f4f2;
+}
+.studio.goo .studio-hero {
+  font-family: Geist, sans-serif;
+}
+.morph-loader {
+  width: 61vw;
+  height: auto;
+  overflow: visible;
+}

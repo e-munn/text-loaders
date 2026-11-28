@@ -1,18 +1,21 @@
 import { chromium } from "playwright";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Serve the exported site first. Advance both CSS and JS clocks at exactly 50 fps.
-// Seven letters × 180 ms × six repeats = 7.56 s: an exact, seamless loop.
+// Stepped letters repeat at 1.26 s; scramble glyphs at 13.86 s.
+// The SVG morph has its own explicit 4.8 s timeline.
 const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
 const browser = await chromium.launch({
   headless: true,
   channel: process.env.CAPTURE_BROWSER || "chromium",
 });
 await mkdir("media", { recursive: true });
-for (const mode of ["drop", "collection", "goo"]) {
+for (const mode of (
+  process.env.CAPTURE_MODES || "morph,drop,collection,goo"
+).split(",")) {
   const frames = join(tmpdir(), `inkling-${mode}-${process.pid}`);
   await mkdir(frames, { recursive: true });
   const page = await browser.newPage({
@@ -24,10 +27,19 @@ for (const mode of ["drop", "collection", "goo"]) {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto(`${origin}/studio/?mode=${mode}`);
   await page.waitForSelector(`[data-ready="${mode}"]`);
+  await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
-  const frameCount = mode === "collection" ? 693 : 378;
+  const frameCount = mode === "morph" ? 480 : mode === "collection" ? 693 : 378;
   for (let frame = 0; frame < frameCount; frame++) {
+    if (mode === "morph")
+      await page.evaluate(
+        (time) =>
+          window.dispatchEvent(
+            new CustomEvent("inkling:seek", { detail: time }),
+          ),
+        frame * 20,
+      );
     await page.screenshot({
       path: join(frames, `${String(frame).padStart(4, "0")}.png`),
     });

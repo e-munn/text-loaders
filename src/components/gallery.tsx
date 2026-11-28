@@ -89,9 +89,18 @@ export function Gallery({ tsx, css }: { tsx: string; css: string }) {
         ))}
       </section>
       <nav className="pagination" aria-label="Loader pages">
-        <button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-        <span aria-live="polite">{page + 1} / {pageCount}</span>
-        <button disabled={page === pageCount - 1} onClick={() => setPage(page + 1)}>Next</button>
+        <button disabled={page === 0} onClick={() => setPage(page - 1)}>
+          Previous
+        </button>
+        <span aria-live="polite">
+          {page + 1} / {pageCount}
+        </span>
+        <button
+          disabled={page === pageCount - 1}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
       </nav>
       <section className="source">
         <h2>Make it yours.</h2>

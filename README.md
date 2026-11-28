@@ -18,7 +18,7 @@ Set `loading={false}` to show plain text. Each character keeps its width so surr
 
 Variants: `drop`, `dot`, `goo`, `scramble`, `block`, `underline`, `typewriter`, `fill`, `shimmer`, `breathe`, `ripple`.
 
-The `goo` variant is experimental: its SVG filter and blur depend on the font and size. The video study uses bold Georgia. Test it in your target font before using it.
+The `goo` variant is experimental: its SVG filter and blur depend on the font and size. The video study uses Geist Bold. Test it in your target font before using it.
 
 ## Run locally
 
@@ -40,7 +40,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Three square MP4s in `media/`: a quiet drop teaser, a four-quadrant release demo, and an experimental goo study. Each is 1080×1080, H.264, 50 fps, 7.56 seconds (teaser and study) or 13.86 seconds (collection), with no audio.
+Four square MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, and an experimental goo study. All use Geist Bold on black. Each is 1080×1080, H.264, 50 fps, 9.6 seconds (morph), 7.56 seconds (drop and goo), or 13.86 seconds (collection), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 
@@ -57,6 +57,10 @@ The capture advances the browser clock at fixed intervals and renders complete l
 ## Credits
 
 Built by [Eli](https://github.com/e-munn).
+
+[Geist](https://github.com/vercel/geist-font) by Vercel is distributed under the [SIL Open Font License](public/fonts/OFL.txt). The morph study uses sampled outlines from Geist Bold; it is intentionally fixed to the word “Loading”, rather than a general-purpose text morph API. Its SVG contours interpolate into circles and back with reduced-motion support. Preview it at [`/studio/?mode=morph`](https://e-munn.github.io/text-loaders/studio/?mode=morph).
+
+To regenerate outlines after changing the bundled font: install Python `fonttools`, then run `python3 scripts/morph-outlines.py`.
 
 ## License
 
