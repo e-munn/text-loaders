@@ -22,6 +22,14 @@ async function seek(time) {
 const initial = await seek(0);
 assert.equal(initial.length, 10);
 assert.equal(cycle, 1800, "morph sweep matches the 180 ms per-character cadence");
+// Every character gets exactly the same 180 ms window as the stepped loaders.
+for (let index = 0; index < 10; index++) {
+  for (const offset of [30, 90, 150]) {
+    const paths = await seek(index * 180 + offset);
+    const changed = paths.flatMap((p, i) => p === initial[i] ? [] : [i]);
+    assert.deepEqual(changed, [index]);
+  }
+}
 const seen = new Set();
 const visits = [];
 for (let t = 10; t < cycle; t += 20) {

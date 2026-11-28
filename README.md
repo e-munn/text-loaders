@@ -26,7 +26,7 @@ The `goo` variant is experimental: its SVG filter and blur depend on the font an
 <TextLoader text="Loading..." loading={isPending} variant="morph" />
 ```
 
-One character morphs into a centered dot and back before the next starts. The individual morph uses a swipe curve; the whole sweep eases in and out. Punctuation participates, spaces stay empty, and every dot lands on an equally spaced center. Text changes reset the sweep. Reduced motion and `loading={false}` keep the full label readable without a running animation loop.
+One character morphs into a centered dot and back before the next starts. The individual morph uses a swipe curve; the whole sweep uses a steady 180 ms character cadence. Punctuation participates, spaces stay empty, and every dot lands on an equally spaced center. Text changes reset the sweep. Reduced motion and `loading={false}` keep the full label readable without a running animation loop.
 
 For duration and style control, use the component directly (only `morph-loader.tsx`, `morph-glyphs.json`, and the font license are needed):
 

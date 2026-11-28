@@ -27,7 +27,6 @@ function curve(t: number, x1: number, y1: number, x2: number, y2: number) {
   return 3 * u * u * m * y1 + 3 * u * m * m * y2 + m * m * m;
 }
 const swipe = (t: number) => curve(t, 0.32, 0.72, 0, 1);
-const sequence = (t: number) => curve(t, 0.42, 0, 0.58, 1);
 
 function layout(text: string) {
   const characters = [...text];
@@ -103,7 +102,8 @@ export function MorphLoader({
     let frame = 0,
       start = performance.now();
     function draw(time: number) {
-      const travel = sequence((time % cycle) / cycle) * outlines!.count;
+      // Keep letter boundaries identical to the other loaders: no eased master clock.
+      const travel = ((time % cycle) / cycle) * outlines!.count;
       const active = Math.floor(travel),
         phase = travel - active;
       // Complete the out-and-back swipe before advancing to the next character.
