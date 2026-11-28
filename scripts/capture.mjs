@@ -31,6 +31,13 @@ for (const mode of (
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
+  if (mode === "goo") {
+    // Start the exported loop on the first ellipsis, preserving the native timer.
+    const current = await page.locator('.text-loader.goo').evaluate(el =>
+      [...el.querySelectorAll(':scope > span[aria-hidden]')].findIndex(el => el.classList.contains('on')),
+    );
+    await page.clock.runFor(((7 - current + 10) % 10) * 180);
+  }
   const frameCount =
     mode === "sequence"
       ? (Number(
