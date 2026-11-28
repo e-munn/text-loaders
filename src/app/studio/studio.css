@@ -129,3 +129,15 @@
   font-kerning: none;
   font-variant-ligatures: none;
 }
+
+@font-face {
+  font-family: Geist;
+  src: url("../../assets/Geist-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+.studio.goo .studio-hero {
+  font-size: 7.6vw;
+  font-weight: 500;
+}

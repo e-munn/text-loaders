@@ -63,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist on black; the initial goo video uses smaller Semibold text. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop), 7.2 seconds (goo), 13.86 seconds (collection), or 4.5 seconds (sequence), with no audio.
+Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist on black; the initial goo video uses smaller Medium text. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop), 7.2 seconds (goo), 13.86 seconds (collection), or 4.5 seconds (sequence), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 

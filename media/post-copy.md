@@ -35,4 +35,4 @@ Suggested caption: “something is loading.”
 Video: inkling-sequence.mp4 — one persistent word, connected goo / fill / dot waves. Geist Semibold, smaller type, 4:3, 4.5-second seamless repeat. No labels or interstitial transitions.
 
 
-Current initial post: inkling-goo.mp4 — exact library goo component, Loading..., 180 ms per character. Geist Semibold on black, 4:3, 7.2 seconds, seamless repeat.
+Current initial post: inkling-goo.mp4 — exact library goo component, Loading..., 180 ms per character. Geist Medium on black, 4:3, 7.2 seconds, seamless repeat.
