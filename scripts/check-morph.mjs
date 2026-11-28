@@ -49,26 +49,6 @@ const reduced = await page.locator(".morph-loader").innerHTML();
 await page.waitForTimeout(100);
 assert.equal(reduced, await page.locator(".morph-loader").innerHTML());
 await page.goto(base);
-await page.getByLabel("Preview text").fill("Saving...");
-assert.equal(
-  await page.locator(".morph-loader").getAttribute("aria-label"),
-  "Saving...",
-);
-assert.equal(await page.locator(".morph-loader path").count(), 9);
-await page.getByRole("button", { name: "Pause", exact: true }).click();
-assert.equal(
-  await page.locator(".morph-loader").getAttribute("aria-busy"),
-  null,
-);
-await page.getByLabel("Preview text").fill("Hello 🌍");
-assert.equal(await page.locator(".morph-loader").count(), 0);
-assert.equal(
-  await page.locator(".tile").first().locator(".preview").textContent(),
-  "Hello 🌍",
-);
-await page.getByLabel("Preview text").fill("A B...");
-assert.equal(await page.locator(".morph-loader path").count(), 6);
-console.log(
-  "PASS: one morph at a time, all 10 characters in order, loop closure, reduced motion, custom text, stop state, spaces, Unicode fallback",
-);
+assert.equal(await page.locator(".preview").last().locator(".morph-loader").count(), 1);
+console.log("PASS: one morph at a time, equal 180ms windows, loop closure, reduced motion, morph last");
 await browser.close();

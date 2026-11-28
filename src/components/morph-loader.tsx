@@ -26,7 +26,7 @@ function curve(t: number, x1: number, y1: number, x2: number, y2: number) {
     u = 1 - m;
   return 3 * u * u * m * y1 + 3 * u * m * m * y2 + m * m * m;
 }
-const swipe = (t: number) => curve(t, 0.32, 0.72, 0, 1);
+const easeInOut = (t: number) => curve(t, 0.77, 0, 0.175, 1);
 
 function layout(text: string) {
   const characters = [...text];
@@ -108,7 +108,7 @@ export function MorphLoader({
         phase = travel - active;
       // Complete the out-and-back swipe before advancing to the next character.
       const amount =
-        phase < 0.5 ? swipe(phase * 2) : 1 - swipe((phase - 0.5) * 2);
+        phase < 0.5 ? easeInOut(phase * 2) : 1 - easeInOut((phase - 0.5) * 2);
       paths.forEach((path, i) =>
         path.setAttribute(
           "d",
