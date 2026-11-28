@@ -30,13 +30,44 @@ for (const mode of (
   await page.waitForSelector(`[data-ready="${mode}"]`);
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
-  await page.clock.runFor(1260);
+  // Playwright's clock controls JS timers, but CSS transitions have their own
+  // timeline. Advance those explicitly so screenshots reflect the same instant.
+  const syncGoo = async (delta) => page.evaluate((delta) => {
+    window.__gooAnimations ??= new WeakSet();
+    for (const animation of document.getAnimations()) {
+      if (!window.__gooAnimations.has(animation)) {
+        animation.pause();
+        animation.currentTime = 0;
+        window.__gooAnimations.add(animation);
+      } else {
+        animation.currentTime = Number(animation.currentTime) + delta;
+      }
+    }
+  }, delta);
+  const advance = async (delta) => {
+    if (mode === "goo") await syncGoo(delta);
+    await page.clock.runFor(delta);
+    if (mode === "goo") await syncGoo(0);
+  };
+  if (mode === "goo") {
+    await syncGoo(0);
+    for (let ms = 0; ms < 3600; ms += 20) await advance(20);
+  } else {
+    await page.clock.runFor(1260);
+  }
   if (mode === "goo") {
     // Start the exported loop on the first ellipsis, preserving the native timer.
     const current = await page.locator('.text-loader.goo').evaluate(el =>
       [...el.querySelectorAll(':scope > span[aria-hidden]')].findIndex(el => el.classList.contains('on')),
     );
-    await page.clock.runFor(((7 - current + 10) % 10) * 180);
+    const remaining = ((7 - current + 10) % 10) * 180;
+    for (let ms = 0; ms < remaining; ms += 20) await advance(20);
+    // Start after the preceding g has fully returned, with dot one morphed.
+    for (let ms = 0; ms < 180; ms += 20) await advance(20);
+    const scale = await page.locator('.text-loader.goo > span[aria-hidden] > span').first()
+      .evaluate(el => getComputedStyle(el).transform);
+    if (scale !== "none" && scale !== "matrix(1, 0, 0, 1, 0, 0)")
+      throw new Error(`First-frame L is still transformed: ${scale}`);
   }
   const frameCount =
     mode === "sequence"
@@ -77,7 +108,7 @@ for (const mode of (
     await page.screenshot({
       path: join(frames, `${String(frame).padStart(4, "0")}.png`),
     });
-    await page.clock.runFor(
+    await advance(
       Math.round(((frame + 1) * 1000) / fps) - Math.round((frame * 1000) / fps),
     );
   }
