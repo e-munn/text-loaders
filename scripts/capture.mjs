@@ -31,15 +31,14 @@ for (const mode of (
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
-  if (mode === "sequence") {
-    await page.evaluate(() =>
-      window.dispatchEvent(new Event("inkling:sequence-start")),
-    );
-    await page.waitForSelector('.sequence-stage[data-active="goo"]');
-  }
   const frameCount =
     mode === "sequence"
-      ? 495
+      ? (Number(
+          await page.locator(".connected-loader").getAttribute("data-cycle-ms"),
+        ) /
+          1000) *
+        fps *
+        2
       : mode === "morph"
         ? (Number(
             await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
@@ -50,6 +49,14 @@ for (const mode of (
           ? 693
           : 378;
   for (let frame = 0; frame < frameCount; frame++) {
+    if (mode === "sequence")
+      await page.evaluate(
+        (time) =>
+          window.dispatchEvent(
+            new CustomEvent("inkling:connected-seek", { detail: time }),
+          ),
+        (frame * 1000) / fps,
+      );
     if (mode === "morph")
       await page.evaluate(
         (time) =>

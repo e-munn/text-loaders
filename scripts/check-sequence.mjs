@@ -5,32 +5,61 @@ const browser = await chromium.launch({
   channel: process.env.CAPTURE_BROWSER || "chromium",
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
-await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
 await page.goto(
   `${process.env.CAPTURE_URL || "http://127.0.0.1:5176"}/studio/?mode=sequence`,
 );
-await page.waitForSelector(".sequence-stage");
-await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
-await page.evaluate(() =>
-  window.dispatchEvent(new Event("inkling:sequence-start")),
+await page.waitForSelector(".connected-loader");
+await page.evaluate(() => document.fonts.ready);
+const cycle = Number(
+  await page.locator(".connected-loader").getAttribute("data-cycle-ms"),
 );
-for (const expected of ["goo", "fill", "dot", "goo"]) {
-  await page.waitForSelector(`.sequence-stage[data-active="${expected}"]`);
-  assert.equal(await page.locator(".sequence-word:visible").count(), 1);
-  await page.clock.runFor(750);
-  await page.waitForSelector('.sequence-stage[data-phase="hold"]');
-  await page.clock.runFor(1500);
-  await page.waitForSelector('.sequence-stage[data-phase="handoff"]');
-  await page.clock.runFor(500);
+await page.evaluate(
+  () =>
+    (window.originalCells = [...document.querySelectorAll(".connected-cell")]),
+);
+async function sample(time) {
+  return page.evaluate((t) => {
+    window.dispatchEvent(
+      new CustomEvent("inkling:connected-seek", { detail: t }),
+    );
+    const root = document.querySelector(".connected-loader");
+    const rect = root.getBoundingClientRect();
+    return {
+      styles: [...root.querySelectorAll(".connected-cell")].map(
+        (el) =>
+          el.getAttribute("style") +
+          "|" +
+          el.children[0].getAttribute("style") +
+          "|" +
+          el.children[1].getAttribute("style"),
+      ),
+      bounds: [rect.x, rect.y, rect.width, rect.height],
+      sameNodes: window.originalCells.every(
+        (el, i) => el === root.querySelectorAll(".connected-cell")[i],
+      ),
+    };
+  }, time);
 }
-await page.emulateMedia({ reducedMotion: "reduce" });
-await page.waitForSelector('.sequence-stage[data-active="goo"]');
-await page.clock.runFor(8250);
+const first = await sample(0);
+for (let time = 0; time <= cycle; time += 75) {
+  const state = await sample(time);
+  assert.deepEqual(state.bounds, first.bounds);
+  assert.equal(state.sameNodes, true);
+}
+assert.deepEqual((await sample(cycle)).styles, first.styles);
+assert.equal(await page.locator(".sequence-counter").count(), 0);
 assert.equal(
-  await page.locator(".sequence-stage").getAttribute("data-active"),
-  "goo",
+  await page
+    .locator(".studio-hero")
+    .evaluate((el) => getComputedStyle(el).fontWeight),
+  "600",
 );
+await page.emulateMedia({ reducedMotion: "reduce" });
+await page.waitForTimeout(100);
+const reduced = await page.locator(".connected-loader").innerHTML();
+await page.waitForTimeout(100);
+assert.equal(await page.locator(".connected-loader").innerHTML(), reduced);
 console.log(
-  "PASS: 04 goo → 09 fill → 03 dot, one visible loader, full repeat, reduced motion",
+  "PASS: same glyph nodes throughout, no layout movement, exact cycle boundary, semibold, no labels, reduced motion",
 );
 await browser.close();

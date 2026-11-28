@@ -63,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist Bold on black. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop and goo), 13.86 seconds (collection), or 8.25 seconds (sequence), with no audio.
+Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist Bold on black. Each is 1440×1080, H.264, 50 fps (60 fps for sequence), 7.2 seconds (morph), 7.56 seconds (drop and goo), 13.86 seconds (collection), or 4.5 seconds (sequence), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 
@@ -89,10 +89,10 @@ To regenerate outlines after changing the bundled font: install Python `fonttool
 
 MIT.
 
-The sequence plays goo, fill, and dot once each using the supplied React Bits TextType example’s 75 ms character stagger and 1500 ms readable hold. A small 04 → 09 → 03 counter rises over 480 ms, with 20 ms to settle before the next loader. This studio-specific timing leaves the library’s default 180 ms cadence unchanged. Set `stepMs` on `TextLoader` to customize stepped variants.
+The current sequence is one continuous word, rendered in Geist Semibold: goo, fill, and dot waves flow through the same glyph elements. There are no stage labels, pauses, or text remounts. The 75 ms stagger is preserved; overlapping pulses connect the styles. `ConnectedLoader` is available in `src/components/connected-loader.tsx` with its stylesheet.
 
 ## Launch film
 
-[Watch the vapor sequence](https://e-munn.github.io/text-loaders/film/): vapor formation → goo → staggered text → fill → staggered text → dot → vapor dissolution. The 4:3, 60 fps film is 11.85 seconds and loops through a clean black frame.
+[Watch the current continuous loop](https://e-munn.github.io/text-loaders/film/). The previous vapor film remains in `media/inkling-vapor-sequence.mp4`: vapor formation → goo → staggered text → fill → staggered text → dot → vapor dissolution. The 4:3, 60 fps film is 11.85 seconds and loops through a clean black frame.
 
 The vapor entrance and exit are rendered using the user-supplied [React Bits Pro Vapor Type](https://pro.reactbits.dev/docs/components/vapor-type) component. That proprietary component is **not part of the copyable loader library**; only the finished video is included here. The private rendering source is excluded from Git.

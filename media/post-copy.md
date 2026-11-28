@@ -29,3 +29,7 @@ Video: inkling-sequence.mp4 — 04 goo → 09 fill → 03 dot, one sweep each, a
 Video: inkling-vapor-sequence.mp4 — vapor → goo → staggered text → fill → staggered text → dot → reverse vapor. 4:3, 11.85 seconds, 60 fps.
 
 Suggested caption: “something is loading.”
+
+# Continuous loader — current option
+
+Video: inkling-sequence.mp4 — one persistent word, connected goo / fill / dot waves. Geist Semibold, smaller type, 4:3, 4.5-second seamless repeat. No labels or interstitial transitions.
