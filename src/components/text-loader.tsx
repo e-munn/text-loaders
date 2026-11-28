@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import "./text-loader.css";
+import { MorphLoader } from "./morph-loader";
 
 const STEP_MS = 180;
 
 export type Variant =
+  | "morph"
   | "dot"
   | "goo"
   | "scramble"
@@ -44,12 +46,15 @@ export function TextLoader({
   const positions = letters.flatMap((char, i) => (char.trim() ? [i] : []));
 
   useEffect(() => {
-    if (!loading || ["shimmer", "breathe", "ripple"].includes(variant)) return;
+    if (!loading || ["morph", "shimmer", "breathe", "ripple"].includes(variant))
+      return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
     const timer = setInterval(() => setStep((s) => s + 1), STEP_MS);
     return () => clearInterval(timer);
   }, [loading, variant]);
+
+  if (variant === "morph") return <MorphLoader text={text} loading={loading} />;
 
   if (!loading || !positions.length) return <span>{text}</span>;
 

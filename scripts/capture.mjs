@@ -30,9 +30,16 @@ for (const mode of (
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
-  const frameCount = mode === "morph"
-    ? Number(await page.locator(".morph-loader").getAttribute("data-cycle-ms")) / 20 * 2
-    : mode === "collection" ? 693 : 378;
+  const frameCount =
+    mode === "morph"
+      ? (Number(
+          await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
+        ) /
+          20) *
+        2
+      : mode === "collection"
+        ? 693
+        : 378;
   for (let frame = 0; frame < frameCount; frame++) {
     if (mode === "morph")
       await page.evaluate(

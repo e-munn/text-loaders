@@ -1,4 +1,4 @@
-"""Generate Geist Bold glyph contours for the fixed Loading → dots study.
+"""Generate Geist Bold glyph contours for reusable letter → dot morphing.
 Requires fonttools. The bundled font is licensed under OFL (public/fonts/OFL.txt).
 """
 from fontTools.ttLib import TTFont
@@ -28,16 +28,18 @@ def sample(p,n=96):
         while target>segments[i] and i<len(p)-1: target-=segments[i];i+=1
         t=target/segments[i] if segments[i] else 0;a=p[i];b=p[(i+1)%len(p)];out.append([a[k]+(b[k]-a[k])*t for k in (0,1)])
     return out
-text = 'Loading...'
-width = sum(font['hmtx'][cmap[ord(char)]][0] * scale - 2 for char in text) + 2
-pitch = width / len(text)
-out=[];offset=0
-for letter_index, char in enumerate(text):
-    name=cmap[ord(char)];pen=Pen();glyphs[name].draw(pen);contours=[[[offset+x*scale,100-y*scale] for x,y in contour] for contour in pen.contours]
-    outer=max(range(len(contours)),key=lambda i:abs(area(contours[i])));advance=font['hmtx'][name][0]*scale;cx=(letter_index + 0.5)*pitch;cy=65;parts=[]
-    for index,points in enumerate(contours):
-        src=sample(points); angle=math.atan2(src[0][1]-cy,src[0][0]-cx);direction=1 if area(points)>0 else -1;radius=9 if index==outer else 0
-        dst=[[cx+radius*math.cos(angle+direction*j*2*math.pi/len(src)),cy+radius*math.sin(angle+direction*j*2*math.pi/len(src))] for j in range(len(src))]
-        parts.append({'from':[[round(x,3),round(y,3)] for x,y in src],'to':[[round(x,3),round(y,3)] for x,y in dst]})
-    out.append(parts);offset+=advance-2
-Path('src/components/morph-outlines.json').write_text(json.dumps({'width':round(offset+2,3),'glyphs':out},separators=(',',':'))+'\n')
+# Printable ASCII plus common Latin accents and punctuation. Keep outlines local
+# so consuming apps need neither a font download nor a font parser at runtime.
+characters = [chr(i) for i in range(32, 256) if i in cmap] + list("…–—‘’“”")
+out = {}
+for char in dict.fromkeys(characters):
+    if ord(char) not in cmap: continue
+    name = cmap[ord(char)]; pen = Pen(); glyphs[name].draw(pen)
+    contours = [[[x*scale, 100-y*scale] for x,y in contour] for contour in pen.contours]
+    outer = max(range(len(contours)), key=lambda i:abs(area(contours[i]))) if contours else -1
+    out[char] = {"advance": round(font['hmtx'][name][0]*scale, 3), "parts": [
+        {"points": [[round(x,3), round(y,3)] for x,y in sample(points)],
+         "outer": index == outer, "direction": 1 if area(points)>0 else -1}
+        for index,points in enumerate(contours)
+    ]}
+Path('src/components/morph-glyphs.json').write_text(json.dumps(out,separators=(',',':'))+'\n')

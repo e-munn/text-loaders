@@ -1,12 +1,12 @@
 # Inkling
 
-Eleven small loading states, inside the text itself. Copyable React + CSS, with no animation dependency.
+Twelve small loading states, inside the text itself. Copyable React + CSS, with no animation dependency.
 
 [Live demo](https://e-munn.github.io/text-loaders/) · [Component](src/components/text-loader.tsx) · [Styles](src/components/text-loader.css)
 
 ## Use a loader
 
-Copy `src/components/text-loader.tsx` and `src/components/text-loader.css` into your React project, keeping them together. The component imports its stylesheet.
+Copy these four files into the same folder in your React project: `text-loader.tsx`, `text-loader.css`, `morph-loader.tsx`, and `morph-glyphs.json` from `src/components/`. Keep `public/fonts/OFL.txt` with the glyph data. The component imports its stylesheet.
 
 ```tsx
 import { TextLoader } from "./components/text-loader";
@@ -14,11 +14,34 @@ import { TextLoader } from "./components/text-loader";
 <TextLoader text="Loading" loading variant="drop" />;
 ```
 
-Set `loading={false}` to show plain text. Each character keeps its width so surrounding content stays in place. A screen-reader label exposes the text once; reduced-motion preferences show static dimmed text.
+Set `loading={false}` to stop loading. Morph keeps the same SVG lettering and dimensions; other variants show plain text. Each character keeps its width so surrounding content stays in place. A screen-reader label exposes the text once; reduced-motion preferences show static text.
 
-Variants: `drop`, `dot`, `goo`, `scramble`, `block`, `underline`, `typewriter`, `fill`, `shimmer`, `breathe`, `ripple`.
+Variants: `morph`, `drop`, `dot`, `goo`, `scramble`, `block`, `underline`, `typewriter`, `fill`, `shimmer`, `breathe`, `ripple`.
 
 The `goo` variant is experimental: its SVG filter and blur depend on the font and size. The video study uses Geist Bold. Test it in your target font before using it.
+
+## Morph loader
+
+```tsx
+<TextLoader text="Loading..." loading={isPending} variant="morph" />
+```
+
+One character morphs into a centered dot and back before the next starts. The individual morph uses a swipe curve; the whole sweep eases in and out. Punctuation participates, spaces stay empty, and every dot lands on an equally spaced center. Text changes reset the sweep. Reduced motion and `loading={false}` keep the full label readable without a running animation loop.
+
+For duration and style control, use the component directly (only `morph-loader.tsx`, `morph-glyphs.json`, and the font license are needed):
+
+```tsx
+import { MorphLoader } from "./components/morph-loader";
+
+<MorphLoader
+  text="Saving..."
+  loading={isPending}
+  duration={3200}
+  style={{ color: "currentColor", fontSize: 20 }}
+/>;
+```
+
+`duration` controls one complete left-to-right sweep in milliseconds. By default each non-space character adds 400 ms, with a minimum of 1600 ms. The word remains readable throughout; the animation never replaces the entire label with dots.
 
 ## Run locally
 
@@ -40,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Four square MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, and an experimental goo study. All use Geist Bold on black. Each is 1080×1080, H.264, 50 fps, 11.68 seconds (morph), 7.56 seconds (drop and goo), or 13.86 seconds (collection), with no audio.
+Four square MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, and an experimental goo study. All use Geist Bold on black. Each is 1080×1080, H.264, 50 fps, 8 seconds (morph), 7.56 seconds (drop and goo), or 13.86 seconds (collection), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 
@@ -58,7 +81,7 @@ The capture advances the browser clock at fixed intervals and renders complete l
 
 Built by [Eli](https://github.com/e-munn).
 
-[Geist](https://github.com/vercel/geist-font) by Vercel is distributed under the [SIL Open Font License](public/fonts/OFL.txt). The morph study uses sampled outlines from Geist Bold; it is intentionally fixed to the text “Loading...”, rather than a general-purpose text morph API. Its SVG contours interpolate into circles and back with reduced-motion support. Preview it at [`/studio/?mode=morph`](https://e-munn.github.io/text-loaders/studio/?mode=morph).
+[Geist](https://github.com/vercel/geist-font) by Vercel is distributed under the [SIL Open Font License](public/fonts/OFL.txt). The morph variant uses sampled Geist Bold outlines and supports custom Latin text, numbers, spaces, and common punctuation. Unsupported characters (including emoji and non-Latin scripts) fall back to plain text. It preserves Geist letterforms in equally spaced cells, inherits color and font size, and needs no runtime font download. Preview it at [`/studio/?mode=morph`](https://e-munn.github.io/text-loaders/studio/?mode=morph).
 
 To regenerate outlines after changing the bundled font: install Python `fonttools`, then run `python3 scripts/morph-outlines.py`.
 

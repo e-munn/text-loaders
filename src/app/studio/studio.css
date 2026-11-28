@@ -108,8 +108,8 @@
 .studio.goo .studio-hero {
   font-family: Geist, sans-serif;
 }
-.morph-loader {
-  width: 61vw;
-  height: auto;
+.studio .morph-loader {
+  width: 61vw !important;
+  height: auto !important;
   overflow: visible;
 }

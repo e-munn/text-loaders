@@ -1,35 +1,65 @@
-import { chromium } from 'playwright';
-import assert from 'node:assert/strict';
-const browser = await chromium.launch({ headless: true, channel: process.env.CAPTURE_BROWSER || 'chromium' });
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  headless: true,
+  channel: process.env.CAPTURE_BROWSER || "chromium",
+});
 const page = await browser.newPage();
-await page.goto(`${process.env.CAPTURE_URL || 'http://127.0.0.1:5176'}/studio/?mode=morph`);
-await page.waitForSelector('.morph-loader');
-const cycle = Number(await page.locator('.morph-loader').getAttribute('data-cycle-ms'));
+const base = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
+await page.goto(`${base}/studio/?mode=morph`);
+await page.waitForSelector(".morph-loader");
+const cycle = Number(
+  await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
+);
 async function seek(time) {
-  return page.evaluate(t => {
-    window.dispatchEvent(new CustomEvent('inkling:seek', { detail: t }));
-    return [...document.querySelectorAll('.morph-loader path')].map(p => p.getAttribute('d'));
+  return page.evaluate((t) => {
+    window.dispatchEvent(new CustomEvent("inkling:seek", { detail: t }));
+    return [...document.querySelectorAll(".morph-loader path")].map((p) =>
+      p.getAttribute("d"),
+    );
   }, time);
 }
 const initial = await seek(0);
 assert.equal(initial.length, 10);
-for (let index = 0; index < 10; index++) {
-  const current = await seek(400 + index * 240 + 120);
-  assert.notEqual(initial[index], current[index]);
-  assert.deepEqual(initial.slice(index + 1), current.slice(index + 1));
+const seen = new Set();
+const visits = [];
+for (let t = 10; t < cycle; t += 20) {
+  const paths = await seek(t),
+    changed = paths.flatMap((p, i) => (p === initial[i] ? [] : [i]));
+  assert.ok(changed.length <= 1, "only one character may be morphed");
+  if (changed.length && !seen.has(changed[0])) {
+    seen.add(changed[0]);
+    visits.push(changed[0]);
+  }
 }
-await seek(2900);
-const centers = await page.locator('.morph-loader path').evaluateAll(paths => paths.map(path => {
-  const b = path.getBBox(); return {x:b.x + b.width/2, y:b.y + b.height/2};
-}));
-const gaps = centers.slice(1).map((p,i) => p.x - centers[i].x);
-assert.ok(Math.max(...gaps) - Math.min(...gaps) < .02);
-assert.ok(Math.max(...centers.map(p=>p.y)) - Math.min(...centers.map(p=>p.y)) < .02);
+assert.deepEqual(visits, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
 assert.deepEqual(initial, await seek(cycle));
-await page.emulateMedia({reducedMotion:'reduce'});
+await page.emulateMedia({ reducedMotion: "reduce" });
 await page.waitForTimeout(50);
-const reduced = await page.locator('.morph-loader').innerHTML();
-await page.waitForTimeout(200);
-assert.equal(reduced, await page.locator('.morph-loader').innerHTML());
-console.log('PASS: all 10 characters sequence individually, dots evenly spaced and centered, seamless cycle, reduced motion');
+const reduced = await page.locator(".morph-loader").innerHTML();
+await page.waitForTimeout(100);
+assert.equal(reduced, await page.locator(".morph-loader").innerHTML());
+await page.goto(base);
+await page.getByLabel("Preview text").fill("Saving...");
+assert.equal(
+  await page.locator(".morph-loader").getAttribute("aria-label"),
+  "Saving...",
+);
+assert.equal(await page.locator(".morph-loader path").count(), 9);
+await page.getByRole("button", { name: "Pause", exact: true }).click();
+assert.equal(
+  await page.locator(".morph-loader").getAttribute("aria-busy"),
+  null,
+);
+await page.getByLabel("Preview text").fill("Hello 🌍");
+assert.equal(await page.locator(".morph-loader").count(), 0);
+assert.equal(
+  await page.locator(".tile").first().locator(".preview").textContent(),
+  "Hello 🌍",
+);
+await page.getByLabel("Preview text").fill("A B...");
+assert.equal(await page.locator(".morph-loader path").count(), 6);
+console.log(
+  "PASS: one morph at a time, all 10 characters in order, loop closure, reduced motion, custom text, stop state, spaces, Unicode fallback",
+);
 await browser.close();

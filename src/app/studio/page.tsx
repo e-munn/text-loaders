@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { TextLoader, type Variant } from "../../components/text-loader";
 import "./studio.css";
-import { MorphLoader } from "../../components/morph-loader";
 export default function Studio() {
   const [mode, setMode] = useState("drop");
   useEffect(() => {
@@ -36,7 +35,7 @@ export default function Studio() {
       ) : (
         <div className="studio-hero">
           {mode === "morph" ? (
-            <MorphLoader />
+            <TextLoader text="Loading..." loading variant="morph" />
           ) : (
             <TextLoader
               text="Loading"

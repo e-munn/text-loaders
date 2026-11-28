@@ -16,7 +16,7 @@ assert.equal(await page.locator(".tile").count(), 4);
 await page.getByRole("button", { name: "Next", exact: true }).click();
 assert.equal(await page.locator(".tile").count(), 4);
 await page.getByRole("button", { name: "Next", exact: true }).click();
-assert.equal(await page.locator(".tile").count(), 3);
+assert.equal(await page.locator(".tile").count(), 4);
 await page.getByRole("button", { name: "Previous", exact: true }).click();
 await page.getByRole("button", { name: "Previous", exact: true }).click();
 await page.getByLabel("Preview text").fill("Saving");
@@ -55,6 +55,6 @@ await page.setViewportSize({ width: 1440, height: 1100 });
 await page.screenshot({ path: "media/demo-desktop.png", fullPage: false });
 assert.deepEqual(errors, []);
 console.log(
-  "PASS: 11 variants across three pages, custom text, pause/play, component/CSS clipboard, mobile overflow, reduced motion, no runtime errors",
+  "PASS: 12 variants across three pages, custom text, pause/play, component/CSS clipboard, mobile overflow, reduced motion, no runtime errors",
 );
 await browser.close();

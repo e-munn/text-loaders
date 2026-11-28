@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { TextLoader, type Variant } from "./text-loader";
 const variants: Variant[] = [
+  "morph",
   "drop",
   "dot",
   "goo",
@@ -14,8 +15,18 @@ const variants: Variant[] = [
   "breathe",
   "ripple",
 ];
-export function Gallery({ tsx, css }: { tsx: string; css: string }) {
-  const [text, setText] = useState("Loading");
+export function Gallery({
+  tsx,
+  css,
+  morph,
+  glyphs,
+}: {
+  tsx: string;
+  css: string;
+  morph: string;
+  glyphs: string;
+}) {
+  const [text, setText] = useState("Loading...");
   const [playing, setPlaying] = useState(true);
   const [message, setMessage] = useState("");
   const [page, setPage] = useState(0);
@@ -44,7 +55,7 @@ export function Gallery({ tsx, css }: { tsx: string; css: string }) {
           Right in the text.
         </h1>
         <p>
-          Eleven text loaders. React + CSS. Copy them into your next interface.
+          Twelve text loaders. React + CSS. Copy them into your next interface.
         </p>
       </section>
       <div className="toolbar">
@@ -105,12 +116,18 @@ export function Gallery({ tsx, css }: { tsx: string; css: string }) {
       <section className="source">
         <h2>Make it yours.</h2>
         <p>
-          Copy both files into your project. The component imports its CSS. No
-          animation dependency.
+          Copy the four files below into the same folder. The morph uses bundled
+          Geist outlines; no font download or animation dependency is needed.
         </p>
         <div className="actions">
           <button onClick={() => copy(tsx, "Component")}>Copy component</button>
           <button onClick={() => copy(css, "CSS")}>Copy CSS</button>
+          <button onClick={() => copy(morph, "Morph component")}>
+            Copy morph component
+          </button>
+          <button onClick={() => copy(glyphs, "Glyph data")}>
+            Copy glyph data
+          </button>
         </div>
         <p className="status" role="status">
           {message}
@@ -121,6 +138,17 @@ export function Gallery({ tsx, css }: { tsx: string; css: string }) {
           <pre>{tsx}</pre>
           <h3>text-loader.css</h3>
           <pre>{css}</pre>
+          <h3>morph-loader.tsx</h3>
+          <pre>{morph}</pre>
+          <h3>morph-glyphs.json</h3>
+          <pre>{glyphs}</pre>
+          <p>
+            Keep the Geist{" "}
+            <a href="https://github.com/e-munn/text-loaders/blob/main/public/fonts/OFL.txt">
+              font license
+            </a>{" "}
+            with the glyph data.
+          </p>
         </details>
       </section>
       <footer>
