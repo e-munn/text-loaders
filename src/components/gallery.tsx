@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TextLoader, type Variant } from "./text-loader";
 const variants: Variant[] = [
   "drop", "dot", "goo", "scramble", "block",
@@ -10,19 +10,37 @@ function integrationPrompt(variant: Variant) {
 }
 export function Gallery() {
   const [status, setStatus] = useState("");
+  const [feedback, setFeedback] = useState<{ variant: Variant; ok: boolean } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const request = useRef(0);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   async function copy(variant: Variant) {
+    const id = ++request.current;
+    if (timer.current) clearTimeout(timer.current);
+    setFeedback(null);
+    setStatus("");
     try {
       await navigator.clipboard.writeText(integrationPrompt(variant));
-      setStatus(`${variant} integration prompt copied.`);
+      if (id !== request.current) return;
+      setFeedback({ variant, ok: true });
+      setStatus(`${variant}: AI prompt copied.`);
     } catch {
-      setStatus("Clipboard unavailable. Please allow clipboard access and try again.");
+      if (id !== request.current) return;
+      setFeedback({ variant, ok: false });
+      setStatus("Copy failed. Allow clipboard access and try again.");
     }
+    timer.current = setTimeout(() => setFeedback(null), 2500);
   }
   return (
     <main className="gallery" aria-label="Text loader animations">
       {variants.map((variant, index) => (
         <button className="preview" key={variant} onClick={() => void copy(variant)} aria-label={`Copy AI integration prompt for ${variant} loader`}>
           <TextLoader text="Loading..." loading variant={variant} offset={index} />
+          {feedback?.variant === variant && (
+            <span className="copy-feedback" data-success={feedback.ok} aria-hidden="true">
+              {feedback.ok ? "✓ AI prompt copied" : "Copy failed — try again"}
+            </span>
+          )}
         </button>
       ))}
       <span className="sr-only" role="status">{status}</span>
