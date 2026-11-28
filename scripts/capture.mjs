@@ -38,7 +38,7 @@ for (const mode of (
   }
   const frameCount =
     mode === "sequence"
-      ? 540
+      ? 297
       : mode === "morph"
         ? (Number(
             await page.locator(".morph-loader").getAttribute("data-cycle-ms"),

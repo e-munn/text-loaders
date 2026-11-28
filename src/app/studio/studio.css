@@ -113,3 +113,28 @@
   height: auto !important;
   overflow: visible;
 }
+
+/* Keep progress steady; ease the shape changes, then briefly let the label rest. */
+.studio.sequence {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+.sequence .text-loader.goo > span > span,
+.sequence .text-loader.goo > span[aria-hidden]::after {
+  transition:
+    transform 180ms var(--ease-in-out),
+    filter 180ms var(--ease-in-out);
+}
+.sequence .text-loader.fill > span[aria-hidden] {
+  transition: opacity 180ms var(--ease-out);
+}
+.sequence .text-loader.fill .ahead {
+  color: inherit;
+  opacity: 0.25;
+}
+
+.studio.sequence .studio-hero {
+  letter-spacing: 0.04em;
+  font-kerning: none;
+  font-variant-ligatures: none;
+}

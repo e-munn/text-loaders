@@ -17,11 +17,13 @@ await page.evaluate(() =>
 for (const expected of ["goo", "fill", "dot", "goo"]) {
   await page.waitForSelector(`.sequence-stage[data-active="${expected}"]`);
   assert.equal(await page.locator(".sequence-stage > div:visible").count(), 1);
-  await page.clock.runFor(3600);
+  await page.clock.runFor(1800);
+  await page.waitForSelector('.sequence-stage[data-resting="true"]');
+  await page.clock.runFor(180);
 }
 await page.emulateMedia({ reducedMotion: "reduce" });
 await page.waitForSelector('.sequence-stage[data-active="goo"]');
-await page.clock.runFor(10800);
+await page.clock.runFor(5940);
 assert.equal(
   await page.locator(".sequence-stage").getAttribute("data-active"),
   "goo",

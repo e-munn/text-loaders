@@ -4,34 +4,52 @@ import { TextLoader, type Variant } from "../../components/text-loader";
 import "./studio.css";
 function Sequence() {
   const [active, setActive] = useState(0);
+  const [resting, setResting] = useState(false);
   const [epoch, setEpoch] = useState(0);
   useEffect(() => {
-    let timer: ReturnType<typeof setInterval>;
+    let timer: ReturnType<typeof setTimeout>;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    function sweep() {
+      setResting(false);
+      timer = setTimeout(() => {
+        setResting(true);
+        timer = setTimeout(() => {
+          setActive((value) => (value + 1) % 3);
+          setEpoch((value) => value + 1);
+          sweep();
+        }, 180);
+      }, 1800);
+    }
     function reset() {
-      clearInterval(timer);
+      clearTimeout(timer);
       setActive(0);
       setEpoch((value) => value + 1);
-      if (!preference.matches)
-        timer = setInterval(() => setActive((value) => (value + 1) % 3), 3600);
+      if (preference.matches) setResting(true);
+      else sweep();
     }
     reset();
     window.addEventListener("inkling:sequence-start", reset);
     preference.addEventListener("change", reset);
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       window.removeEventListener("inkling:sequence-start", reset);
       preference.removeEventListener("change", reset);
     };
   }, []);
   const variants: Variant[] = ["goo", "fill", "dot"];
   return (
-    <div className="sequence-stage" data-active={variants[active]} key={epoch}>
-      {variants.map((variant, index) => (
-        <div key={variant} hidden={active !== index}>
-          <TextLoader text="Loading..." loading variant={variant} />
-        </div>
-      ))}
+    <div
+      className="sequence-stage"
+      data-active={variants[active]}
+      data-resting={resting}
+    >
+      <div key={epoch}>
+        <TextLoader
+          text="Loading..."
+          loading={!resting}
+          variant={variants[active]}
+        />
+      </div>
     </div>
   );
 }

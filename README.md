@@ -63,7 +63,7 @@ The build exports a static site to `out/`. GitHub Actions deploys `main` to GitH
 
 ## Motion loops
 
-Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist Bold on black. Each is 1440×1080, H.264, 50 fps, 7.2 seconds (morph), 7.56 seconds (drop and goo), 13.86 seconds (collection), or 10.8 seconds (sequence), with no audio.
+Five 4:3 landscape MP4s in `media/`: a glyph-morph teaser, a quiet drop alternative, a four-quadrant release demo, an experimental goo study, and a sequential goo → fill → dot showcase. All use Geist Bold on black. Each is 1440×1080, H.264, 50 fps, 7.2 seconds (morph), 7.56 seconds (drop and goo), 13.86 seconds (collection), or 5.94 seconds (sequence), with no audio.
 
 To render again, install FFmpeg and the capture browser, build, and serve the export:
 
@@ -88,3 +88,5 @@ To regenerate outlines after changing the bundled font: install Python `fonttool
 ## License
 
 MIT.
+
+The sequence plays each of goo, fill, and dot once (1.8 seconds), followed by a 180 ms readable pause. The 180 ms character cadence stays steady while shape/opacity changes ease, following [Emil Kowalski’s timing guidance](https://emilkowal.ski/ui/agents-with-taste).
