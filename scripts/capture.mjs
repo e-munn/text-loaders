@@ -1,0 +1,65 @@
+import { chromium } from "playwright";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Serve the exported site first. Advance both CSS and JS clocks at exactly 50 fps.
+// Seven letters × 180 ms × six repeats = 7.56 s: an exact, seamless loop.
+const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
+const browser = await chromium.launch({
+  headless: true,
+  channel: process.env.CAPTURE_BROWSER || "chromium",
+});
+await mkdir("media", { recursive: true });
+for (const mode of ["drop", "collection", "goo"]) {
+  const frames = join(tmpdir(), `inkling-${mode}-${process.pid}`);
+  await mkdir(frames, { recursive: true });
+  const page = await browser.newPage({
+    viewport: { width: 1080, height: 1080 },
+    deviceScaleFactor: 1,
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.goto(`${origin}/studio/?mode=${mode}`);
+  await page.waitForSelector(`[data-ready="${mode}"]`);
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+  await page.clock.runFor(1260);
+  const frameCount = mode === "collection" ? 693 : 378;
+  for (let frame = 0; frame < frameCount; frame++) {
+    await page.screenshot({
+      path: join(frames, `${String(frame).padStart(4, "0")}.png`),
+    });
+    await page.clock.runFor(20);
+  }
+  if (errors.length) throw new Error(errors.join("\n"));
+  const result = spawnSync(
+    "ffmpeg",
+    [
+      "-y",
+      "-framerate",
+      "50",
+      "-i",
+      join(frames, "%04d.png"),
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      "18",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      `media/inkling-${mode}.mp4`,
+    ],
+    { encoding: "utf8" },
+  );
+  if (result.status) throw new Error(result.stderr);
+  await page.screenshot({ path: `media/inkling-${mode}.png` });
+  await page.close();
+  await rm(frames, { recursive: true });
+  console.log(`Rendered ${mode}: 1080×1080, 50fps, ${frameCount / 50} seconds`);
+}
+await browser.close();

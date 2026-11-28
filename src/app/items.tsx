@@ -1,20 +1,28 @@
-import { readSource } from "sleazy-kits/source";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { TextLoader, type Variant } from "../components/text-loader";
-
-const VARIANTS: Variant[] = [
-  "dot", "goo", "scramble", "block", "underline",
-  "drop", "typewriter", "fill",
-  "shimmer", "breathe", "ripple",
+export const VARIANTS: Variant[] = [
+  "drop",
+  "dot",
+  "goo",
+  "scramble",
+  "block",
+  "underline",
+  "typewriter",
+  "fill",
+  "shimmer",
+  "breathe",
+  "ripple",
 ];
-
-export async function inklingItems(base="src") {
-  const source = await readSource(`${base}/components/text-loader.tsx`, `${base}/components/text-loader.css`);
-  const items = VARIANTS.map(variant => ({
+export async function inklingItems(base = "src") {
+  const [tsx, css] = await Promise.all([
+    readFile(join(process.cwd(), base, "components/text-loader.tsx"), "utf8"),
+    readFile(join(process.cwd(), base, "components/text-loader.css"), "utf8"),
+  ]);
+  return VARIANTS.map((variant) => ({
     name: variant,
-    ...source,
-    usage: `Render <TextLoader text="Loading" loading variant="${variant}" /> and import text-loader.css. Use this exact variant.`,
-    preview: <span style={{ fontSize: 20 }}><TextLoader text="Loading" loading variant={variant} /></span>,
+    code: tsx + "\n/* text-loader.css */\n" + css,
+    usage: `Render <TextLoader text="Loading" loading variant="${variant}" />.`,
+    preview: <TextLoader text="Loading" loading variant={variant} />,
   }));
-
-  return items;
 }

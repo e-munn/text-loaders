@@ -1,0 +1,75 @@
+.studio {
+  width: 100vw;
+  height: 100vh;
+  padding: 6.3vw;
+  display: flex;
+  flex-direction: column;
+  background: #edece7;
+  color: #242620;
+  --fg: #242620;
+  --bg: #edece7;
+  --dim: #92958b;
+}
+.studio header {
+  padding: 0 0 3vw;
+  border-color: #cbcfc3;
+  font: 1.05vw monospace;
+  letter-spacing: 0.08em;
+}
+.studio-brand {
+  font:
+    600 3.5vw Arial,
+    sans-serif;
+  letter-spacing: -0.18vw;
+}
+.studio-hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    400 12vw Arial,
+    sans-serif;
+  letter-spacing: -0.55vw;
+  padding-bottom: 2vw;
+}
+.studio footer {
+  border-color: #cbcfc3;
+  color: #64685b;
+  padding: 3vw 0 0;
+  font: 1.25vw monospace;
+}
+.studio-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4vw 0;
+}
+.studio-grid section {
+  display: flex;
+  flex-direction: column;
+  gap: 2vw;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.6vw;
+}
+.studio-grid small {
+  font: 1vw monospace;
+  color: #73796a;
+}
+.studio.goo {
+  background: #11130f;
+  color: #e4e9db;
+  --fg: #e4e9db;
+  --bg: #11130f;
+}
+.studio.goo .studio-hero {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.6vw;
+}
+.studio.goo header,
+.studio.goo footer {
+  border-color: #343a2e;
+  color: #a7b397;
+}

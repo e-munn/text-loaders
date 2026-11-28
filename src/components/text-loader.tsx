@@ -6,9 +6,17 @@ import "./text-loader.css";
 const STEP_MS = 180;
 
 export type Variant =
-  | "dot" | "goo" | "scramble" | "block" | "underline"
-  | "drop" | "typewriter" | "fill"
-  | "shimmer" | "breathe" | "ripple";
+  | "dot"
+  | "goo"
+  | "scramble"
+  | "block"
+  | "underline"
+  | "drop"
+  | "typewriter"
+  | "fill"
+  | "shimmer"
+  | "breathe"
+  | "ripple";
 
 // Glyph sets for variants that swap the current letter. Picked from the step, not
 // Math.random, so server and client render the same glyph.
@@ -20,7 +28,15 @@ const SHOWS_LETTER: Variant[] = ["block"];
 
 // Shows loading inside the text itself. Each letter keeps its width, so nothing around it moves.
 // Most variants step a marker through the letters; shimmer, breathe and ripple run continuously.
-export function TextLoader({ text, loading, variant = "dot" }: { text: string; loading: boolean; variant?: Variant }) {
+export function TextLoader({
+  text,
+  loading,
+  variant = "dot",
+}: {
+  text: string;
+  loading: boolean;
+  variant?: Variant;
+}) {
   const [step, setStep] = useState(0);
   const filterId = `text-loader-goo-${useId().replace(/[^a-z0-9]/gi, "")}`;
   const letters = [...text];
@@ -28,25 +44,41 @@ export function TextLoader({ text, loading, variant = "dot" }: { text: string; l
   const positions = letters.flatMap((char, i) => (char.trim() ? [i] : []));
 
   useEffect(() => {
-    if (!loading) return;
-    const timer = setInterval(() => setStep(s => s + 1), STEP_MS);
+    if (!loading || ["shimmer", "breathe", "ripple"].includes(variant)) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) return;
+    const timer = setInterval(() => setStep((s) => s + 1), STEP_MS);
     return () => clearInterval(timer);
-  }, [loading]);
+  }, [loading, variant]);
 
   if (!loading || !positions.length) return <span>{text}</span>;
 
   const current = positions[step % positions.length];
   const previous = positions[(step + positions.length - 1) % positions.length];
   const glyphs = GLYPHS[variant];
-  const style = goo ? ({ "--text-loader-goo": `url(#${filterId})` } as CSSProperties) : undefined;
+  const style = goo
+    ? ({ "--text-loader-goo": `url(#${filterId})` } as CSSProperties)
+    : undefined;
 
   return (
     <span className={`text-loader ${variant}`} aria-busy="true" style={style}>
       <span className="text-loader-label">{text}</span>
       {letters.map((char, i) => {
         const on = i === current;
-        const className = [on && "on", i === previous && "off", i > current && "ahead"].filter(Boolean).join(" ");
-        const glyph = !on ? undefined : glyphs ? glyphs[(step * 7 + i) % glyphs.length] : SHOWS_LETTER.includes(variant) ? char : undefined;
+        const className = [
+          on && "on",
+          i === previous && "off",
+          i > current && "ahead",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const glyph = !on
+          ? undefined
+          : glyphs
+            ? glyphs[(step * 7 + i) % glyphs.length]
+            : SHOWS_LETTER.includes(variant)
+              ? char
+              : undefined;
         return (
           <span
             key={i}
@@ -60,10 +92,18 @@ export function TextLoader({ text, loading, variant = "dot" }: { text: string; l
         );
       })}
       {goo ? (
-        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <svg
+          width="0"
+          height="0"
+          style={{ position: "absolute" }}
+          aria-hidden="true"
+        >
           {/* Hardens blurred edges, so overlapping soft shapes merge into one. */}
           <filter id={filterId}>
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" />
+            <feColorMatrix
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+            />
           </filter>
         </svg>
       ) : null}

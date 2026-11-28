@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import { Nav, PageShell } from "sleazy-kits";
 import "./globals.css";
-
-export const metadata: Metadata = { title: "Inkling", description: "Loading shown inside the text itself." };
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export const metadata: Metadata = {
+  title: "Inkling — text loaders",
+  description:
+    "Eleven small loading states, inside the text itself. Copyable React and CSS.",
+};
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>
-        <PageShell>
-        <Nav name="Inkling" />
-        {children}
-        </PageShell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

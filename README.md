@@ -1,10 +1,63 @@
 # Inkling
 
-Loading shown inside the text itself, with no extra element. Each variant is a Sleazy Kits tile: click to copy the source.
+Eleven small loading states, inside the text itself. Copyable React + CSS, with no animation dependency.
+
+[Live demo](https://e-munn.github.io/text-loaders/) · [Component](src/components/text-loader.tsx) · [Styles](src/components/text-loader.css)
+
+## Use a loader
+
+Copy `src/components/text-loader.tsx` and `src/components/text-loader.css` into your React project, keeping them together. The component imports its stylesheet.
+
+```tsx
+import { TextLoader } from "./components/text-loader";
+
+<TextLoader text="Loading" loading variant="drop" />;
+```
+
+Set `loading={false}` to show plain text. Each character keeps its width so surrounding content stays in place. A screen-reader label exposes the text once; reduced-motion preferences show static dimmed text.
+
+Variants: `drop`, `dot`, `goo`, `scramble`, `block`, `underline`, `typewriter`, `fill`, `shimmer`, `breathe`, `ripple`.
+
+The `goo` variant is experimental: its SVG filter and blur depend on the font and size. The video study uses bold Georgia. Test it in your target font before using it.
+
+## Run locally
+
+Requires Node.js 22 or later.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5175.
+Open http://127.0.0.1:5175. Change the preview text, pause the loaders, and copy the component, stylesheet, or usage examples.
+
+```sh
+npm run typecheck
+npm run build
+```
+
+The build exports a static site to `out/`. GitHub Actions deploys `main` to GitHub Pages; set Pages to **GitHub Actions** in repository settings. `PAGES_BASE_PATH=/text-loaders` sets the project URL prefix for deployment.
+
+## Motion loops
+
+Three square MP4s in `media/`: a quiet drop teaser, a four-quadrant release demo, and an experimental goo study. Each is 1080×1080, H.264, 50 fps, 7.56 seconds (teaser and study) or 13.86 seconds (collection), with no audio.
+
+To render again, install FFmpeg and the capture browser, build, and serve the export:
+
+```sh
+npx playwright install chromium
+npm run build
+python3 -m http.server 5176 --directory out
+# In another terminal:
+npm run capture
+```
+
+The capture advances the browser clock at fixed intervals and renders complete letter and glyph cycles. Set `CAPTURE_URL` to use another server or a base path.
+
+## Credits
+
+Built by [Eli](https://github.com/e-munn).
+
+## License
+
+MIT.

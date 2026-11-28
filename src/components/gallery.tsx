@@ -1,0 +1,125 @@
+"use client";
+import { useState } from "react";
+import { TextLoader, type Variant } from "./text-loader";
+const variants: Variant[] = [
+  "drop",
+  "dot",
+  "goo",
+  "scramble",
+  "block",
+  "underline",
+  "typewriter",
+  "fill",
+  "shimmer",
+  "breathe",
+  "ripple",
+];
+export function Gallery({ tsx, css }: { tsx: string; css: string }) {
+  const [text, setText] = useState("Loading");
+  const [playing, setPlaying] = useState(true);
+  const [message, setMessage] = useState("");
+  const [page, setPage] = useState(0);
+  const pageCount = Math.ceil(variants.length / 4);
+  async function copy(source: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(source);
+      setMessage(`${label} copied`);
+    } catch {
+      setMessage("Copy unavailable. Select the source below instead.");
+    }
+  }
+  return (
+    <main className="gallery">
+      <header>
+        <a className="wordmark" href="./">
+          inkling
+        </a>
+        <a href="https://github.com/e-munn/text-loaders">GitHub ↗</a>
+      </header>
+      <section className="intro">
+        <p className="eyebrow">SMALL DETAILS / LOADING STATES</p>
+        <h1>
+          A little movement.
+          <br />
+          Right in the text.
+        </h1>
+        <p>
+          Eleven text loaders. React + CSS. Copy them into your next interface.
+        </p>
+      </section>
+      <div className="toolbar">
+        <label>
+          Preview text{" "}
+          <input
+            maxLength={24}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </label>
+        <button onClick={() => setPlaying(!playing)}>
+          {playing ? "Pause" : "Play"}
+        </button>
+      </div>
+      <section className="grid" aria-label="Loader variants">
+        {variants.slice(page * 4, page * 4 + 4).map((variant, i) => (
+          <article className="tile" key={variant}>
+            <div className="tile-meta">
+              <span>{String(page * 4 + i + 1).padStart(2, "0")}</span>
+              <span>{variant}</span>
+            </div>
+            <div className="preview">
+              <TextLoader
+                text={text || "Loading"}
+                loading={playing}
+                variant={variant}
+              />
+            </div>
+            <button
+              className="copy"
+              onClick={() =>
+                copy(
+                  `<TextLoader text=${JSON.stringify(text || "Loading")} loading variant="${variant}" />`,
+                  "Usage",
+                )
+              }
+            >
+              Copy usage ↗
+            </button>
+          </article>
+        ))}
+      </section>
+      <nav className="pagination" aria-label="Loader pages">
+        <button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+        <span aria-live="polite">{page + 1} / {pageCount}</span>
+        <button disabled={page === pageCount - 1} onClick={() => setPage(page + 1)}>Next</button>
+      </nav>
+      <section className="source">
+        <h2>Make it yours.</h2>
+        <p>
+          Copy both files into your project. The component imports its CSS. No
+          animation dependency.
+        </p>
+        <div className="actions">
+          <button onClick={() => copy(tsx, "Component")}>Copy component</button>
+          <button onClick={() => copy(css, "CSS")}>Copy CSS</button>
+        </div>
+        <p className="status" role="status">
+          {message}
+        </p>
+        <details>
+          <summary>View source</summary>
+          <h3>text-loader.tsx</h3>
+          <pre>{tsx}</pre>
+          <h3>text-loader.css</h3>
+          <pre>{css}</pre>
+        </details>
+      </section>
+      <footer>
+        <span>
+          Made by <a href="https://github.com/e-munn">Eli</a>
+        </span>
+        <span>Small by design.</span>
+      </footer>
+    </main>
+  );
+}
