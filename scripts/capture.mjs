@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 // Serve the exported site first. Advance both CSS and JS clocks at exactly 50 fps.
 // Stepped letters repeat at 1.26 s; scramble glyphs at 13.86 s.
-// The SVG morph has its own explicit 4.8 s timeline.
+// The SVG morph exposes its exact cycle length for a two-cycle export.
 const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
 const browser = await chromium.launch({
   headless: true,
@@ -30,7 +30,9 @@ for (const mode of (
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
-  const frameCount = mode === "morph" ? 480 : mode === "collection" ? 693 : 378;
+  const frameCount = mode === "morph"
+    ? Number(await page.locator(".morph-loader").getAttribute("data-cycle-ms")) / 20 * 2
+    : mode === "collection" ? 693 : 378;
   for (let frame = 0; frame < frameCount; frame++) {
     if (mode === "morph")
       await page.evaluate(

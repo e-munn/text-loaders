@@ -28,10 +28,13 @@ def sample(p,n=96):
         while target>segments[i] and i<len(p)-1: target-=segments[i];i+=1
         t=target/segments[i] if segments[i] else 0;a=p[i];b=p[(i+1)%len(p)];out.append([a[k]+(b[k]-a[k])*t for k in (0,1)])
     return out
+text = 'Loading...'
+width = sum(font['hmtx'][cmap[ord(char)]][0] * scale - 2 for char in text) + 2
+pitch = width / len(text)
 out=[];offset=0
-for char in 'Loading':
+for letter_index, char in enumerate(text):
     name=cmap[ord(char)];pen=Pen();glyphs[name].draw(pen);contours=[[[offset+x*scale,100-y*scale] for x,y in contour] for contour in pen.contours]
-    outer=max(range(len(contours)),key=lambda i:abs(area(contours[i])));advance=font['hmtx'][name][0]*scale;cx=offset+advance/2;cy=65;parts=[]
+    outer=max(range(len(contours)),key=lambda i:abs(area(contours[i])));advance=font['hmtx'][name][0]*scale;cx=(letter_index + 0.5)*pitch;cy=65;parts=[]
     for index,points in enumerate(contours):
         src=sample(points); angle=math.atan2(src[0][1]-cy,src[0][0]-cx);direction=1 if area(points)>0 else -1;radius=9 if index==outer else 0
         dst=[[cx+radius*math.cos(angle+direction*j*2*math.pi/len(src)),cy+radius*math.sin(angle+direction*j*2*math.pi/len(src))] for j in range(len(src))]

@@ -17,6 +17,9 @@ function ease(t: number) {
   const m = (lo + hi) / 2;
   return 3 * (1 - m) * m * m + m * m * m;
 }
+const STEP_MS = 240;
+const RETURN_MS = 400 + outlines.glyphs.length * STEP_MS + 240;
+const CYCLE_MS = RETURN_MS + outlines.glyphs.length * STEP_MS + 400;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 function shape(index: number, amount: number) {
   return outlines.glyphs[index]
@@ -39,13 +42,14 @@ export function MorphLoader() {
     let frame = 0;
     const start = performance.now();
     function draw(time: number) {
-      const t = time % 4800;
+      // One glyph completes every 240 ms, left to right in both directions.
+      const t = time % CYCLE_MS;
       paths.forEach((path, index) => {
-        const offset = index * 100;
+        const offset = index * STEP_MS;
         const amount =
-          t < 2400
-            ? ease(clamp((t - 700 - offset) / 700))
-            : 1 - ease(clamp((t - 2600 - offset) / 700));
+          t < RETURN_MS
+            ? ease(clamp((t - 400 - offset) / STEP_MS))
+            : 1 - ease(clamp((t - RETURN_MS - offset) / STEP_MS));
         path.setAttribute("d", shape(index, amount));
       });
     }
@@ -75,11 +79,12 @@ export function MorphLoader() {
     <svg
       ref={ref}
       className="morph-loader"
+      data-cycle-ms={CYCLE_MS}
       viewBox={`0 0 ${outlines.width} 140`}
       role="img"
-      aria-label="Loading"
+      aria-label="Loading..."
     >
-      <title>Loading</title>
+      <title>Loading...</title>
       {outlines.glyphs.map((_, i) => (
         <path key={i} d={shape(i, 0)} fill="currentColor" fillRule="nonzero" />
       ))}
