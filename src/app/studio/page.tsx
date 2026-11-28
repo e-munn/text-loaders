@@ -2,29 +2,35 @@
 import { useEffect, useState } from "react";
 import { TextLoader, type Variant } from "../../components/text-loader";
 import "./studio.css";
+// Timing from the supplied React Bits TextType example: 75 ms stagger,
+// 1500 ms readable hold, 480 ms rise, then 20 ms to settle before the next pass.
+const SEQUENCE_TIMING = { stagger: 75, sweep: 750, hold: 1500, handoff: 500 };
 function Sequence() {
   const [active, setActive] = useState(0);
-  const [resting, setResting] = useState(false);
+  const [phase, setPhase] = useState<"sweep" | "hold" | "handoff">("sweep");
   const [epoch, setEpoch] = useState(0);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     function sweep() {
-      setResting(false);
+      setPhase("sweep");
       timer = setTimeout(() => {
-        setResting(true);
+        setPhase("hold");
         timer = setTimeout(() => {
-          setActive((value) => (value + 1) % 3);
-          setEpoch((value) => value + 1);
-          sweep();
-        }, 180);
-      }, 1800);
+          setPhase("handoff");
+          timer = setTimeout(() => {
+            setActive((value) => (value + 1) % 3);
+            setEpoch((value) => value + 1);
+            sweep();
+          }, SEQUENCE_TIMING.handoff);
+        }, SEQUENCE_TIMING.hold);
+      }, SEQUENCE_TIMING.sweep);
     }
     function reset() {
       clearTimeout(timer);
       setActive(0);
       setEpoch((value) => value + 1);
-      if (preference.matches) setResting(true);
+      if (preference.matches) setPhase("hold");
       else sweep();
     }
     reset();
@@ -37,18 +43,26 @@ function Sequence() {
     };
   }, []);
   const variants: Variant[] = ["goo", "fill", "dot"];
+  const numbers = ["04", "09", "03"];
   return (
     <div
       className="sequence-stage"
       data-active={variants[active]}
-      data-resting={resting}
+      data-phase={phase}
     >
-      <div key={epoch}>
+      <div className="sequence-word" key={epoch}>
         <TextLoader
           text="Loading..."
-          loading={!resting}
+          loading={phase === "sweep"}
           variant={variants[active]}
+          stepMs={SEQUENCE_TIMING.stagger}
         />
+      </div>
+      <div className="sequence-counter" aria-hidden="true">
+        <div className="sequence-counter-track">
+          <span>{numbers[active]}</span>
+          <span>{numbers[(active + 1) % 3]}</span>
+        </div>
       </div>
     </div>
   );

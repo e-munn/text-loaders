@@ -126,7 +126,7 @@
     filter 180ms var(--ease-in-out);
 }
 .sequence .text-loader.fill > span[aria-hidden] {
-  transition: opacity 180ms var(--ease-out);
+  transition: opacity 360ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 .sequence .text-loader.fill .ahead {
   color: inherit;
@@ -137,4 +137,39 @@
   letter-spacing: 0.04em;
   font-kerning: none;
   font-variant-ligatures: none;
+}
+
+/* React Bits TextType rise timing, applied to transform instead of layout top. */
+.sequence-stage {
+  position: relative;
+}
+.sequence-counter {
+  position: absolute;
+  top: calc(100% + 2.8vw);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.2ch;
+  height: 1.25em;
+  overflow: hidden;
+  color: #777;
+  font: 400 1.2vw/1.25 monospace;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.sequence-counter-track {
+  transform: translateY(0);
+}
+.sequence-counter-track > span {
+  display: block;
+  height: 1.25em;
+}
+.sequence-stage[data-phase="handoff"] .sequence-counter-track {
+  transform: translateY(-50%);
+  transition: transform 480ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sequence-counter-track {
+    transition: none !important;
+    transform: none !important;
+  }
 }

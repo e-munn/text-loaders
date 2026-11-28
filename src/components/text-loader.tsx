@@ -32,12 +32,17 @@ export function TextLoader({
   text,
   loading,
   variant = "dot",
+  stepMs = LOADER_STEP_MS,
 }: {
   text: string;
   loading: boolean;
   variant?: Variant;
+  /** Milliseconds per character for stepped variants. */
+  stepMs?: number;
 }) {
   const [step, setStep] = useState(0);
+  const cadence =
+    Number.isFinite(stepMs) && stepMs > 0 ? stepMs : LOADER_STEP_MS;
   const filterId = `text-loader-goo-${useId().replace(/[^a-z0-9]/gi, "")}`;
   const letters = [...text];
   const goo = variant === "goo";
@@ -48,11 +53,18 @@ export function TextLoader({
       return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
-    const timer = setInterval(() => setStep((s) => s + 1), LOADER_STEP_MS);
+    const timer = setInterval(() => setStep((s) => s + 1), cadence);
     return () => clearInterval(timer);
-  }, [loading, variant]);
+  }, [loading, variant, cadence, text]);
 
-  if (variant === "morph") return <MorphLoader text={text} loading={loading} />;
+  if (variant === "morph")
+    return (
+      <MorphLoader
+        text={text}
+        loading={loading}
+        duration={Math.max(1, positions.length) * cadence}
+      />
+    );
 
   if (!loading || !positions.length) return <span>{text}</span>;
 

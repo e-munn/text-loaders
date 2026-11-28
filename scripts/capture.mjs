@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Serve the exported site first. Advance both CSS and JS clocks at exactly 50 fps.
+// Serve the exported site first. Advance both CSS and JS clocks at fixed frame intervals.
 // Stepped letters repeat at 1.26 s; scramble glyphs at 13.86 s.
 // The SVG morph exposes its exact cycle length for a four-cycle export.
 const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
@@ -16,6 +16,7 @@ await mkdir("media", { recursive: true });
 for (const mode of (
   process.env.CAPTURE_MODES || "morph,drop,collection,goo,sequence"
 ).split(",")) {
+  const fps = mode === "sequence" ? 60 : 50;
   const frames = join(tmpdir(), `inkling-${mode}-${process.pid}`);
   await mkdir(frames, { recursive: true });
   const page = await browser.newPage({
@@ -38,7 +39,7 @@ for (const mode of (
   }
   const frameCount =
     mode === "sequence"
-      ? 297
+      ? 495
       : mode === "morph"
         ? (Number(
             await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
@@ -55,12 +56,14 @@ for (const mode of (
           window.dispatchEvent(
             new CustomEvent("inkling:seek", { detail: time }),
           ),
-        frame * 20,
+        Math.round((frame * 1000) / fps),
       );
     await page.screenshot({
       path: join(frames, `${String(frame).padStart(4, "0")}.png`),
     });
-    await page.clock.runFor(20);
+    await page.clock.runFor(
+      Math.round(((frame + 1) * 1000) / fps) - Math.round((frame * 1000) / fps),
+    );
   }
   if (errors.length) throw new Error(errors.join("\n"));
   const result = spawnSync(
@@ -68,7 +71,7 @@ for (const mode of (
     [
       "-y",
       "-framerate",
-      "50",
+      String(fps),
       "-i",
       join(frames, "%04d.png"),
       "-c:v",
@@ -89,6 +92,8 @@ for (const mode of (
   await page.screenshot({ path: `media/inkling-${mode}.png` });
   await page.close();
   await rm(frames, { recursive: true });
-  console.log(`Rendered ${mode}: 1440×1080, 50fps, ${frameCount / 50} seconds`);
+  console.log(
+    `Rendered ${mode}: 1440×1080, ${fps}fps, ${frameCount / fps} seconds`,
+  );
 }
 await browser.close();

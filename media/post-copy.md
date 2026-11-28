@@ -22,4 +22,4 @@ inkling-goo.mp4 explores the goo variant in Geist Bold. Treat it as a font-speci
 
 # Sequential teaser option
 
-Video: inkling-sequence.mp4 — 04 goo → 09 fill → 03 dot, one sweep each, with a brief readable pause, 4:3 landscape.
+Video: inkling-sequence.mp4 — 04 goo → 09 fill → 03 dot, one sweep each, a readable hold, and a small sliding number between styles, 4:3 landscape.
