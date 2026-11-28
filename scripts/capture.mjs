@@ -14,12 +14,12 @@ const browser = await chromium.launch({
 });
 await mkdir("media", { recursive: true });
 for (const mode of (
-  process.env.CAPTURE_MODES || "morph,drop,collection,goo"
+  process.env.CAPTURE_MODES || "morph,drop,collection,goo,sequence"
 ).split(",")) {
   const frames = join(tmpdir(), `inkling-${mode}-${process.pid}`);
   await mkdir(frames, { recursive: true });
   const page = await browser.newPage({
-    viewport: { width: 1080, height: 1080 },
+    viewport: { width: 1440, height: 1080 },
     deviceScaleFactor: 1,
   });
   const errors = [];
@@ -30,16 +30,24 @@ for (const mode of (
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   await page.clock.runFor(1260);
+  if (mode === "sequence") {
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("inkling:sequence-start")),
+    );
+    await page.waitForSelector('.sequence-stage[data-active="goo"]');
+  }
   const frameCount =
-    mode === "morph"
-      ? (Number(
-          await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
-        ) /
-          20) *
-        4
-      : mode === "collection"
-        ? 693
-        : 378;
+    mode === "sequence"
+      ? 540
+      : mode === "morph"
+        ? (Number(
+            await page.locator(".morph-loader").getAttribute("data-cycle-ms"),
+          ) /
+            20) *
+          4
+        : mode === "collection"
+          ? 693
+          : 378;
   for (let frame = 0; frame < frameCount; frame++) {
     if (mode === "morph")
       await page.evaluate(
@@ -81,6 +89,6 @@ for (const mode of (
   await page.screenshot({ path: `media/inkling-${mode}.png` });
   await page.close();
   await rm(frames, { recursive: true });
-  console.log(`Rendered ${mode}: 1080×1080, 50fps, ${frameCount / 50} seconds`);
+  console.log(`Rendered ${mode}: 1440×1080, 50fps, ${frameCount / 50} seconds`);
 }
 await browser.close();

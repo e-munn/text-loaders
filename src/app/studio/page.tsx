@@ -2,6 +2,39 @@
 import { useEffect, useState } from "react";
 import { TextLoader, type Variant } from "../../components/text-loader";
 import "./studio.css";
+function Sequence() {
+  const [active, setActive] = useState(0);
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval>;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    function reset() {
+      clearInterval(timer);
+      setActive(0);
+      setEpoch((value) => value + 1);
+      if (!preference.matches)
+        timer = setInterval(() => setActive((value) => (value + 1) % 3), 3600);
+    }
+    reset();
+    window.addEventListener("inkling:sequence-start", reset);
+    preference.addEventListener("change", reset);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("inkling:sequence-start", reset);
+      preference.removeEventListener("change", reset);
+    };
+  }, []);
+  const variants: Variant[] = ["goo", "fill", "dot"];
+  return (
+    <div className="sequence-stage" data-active={variants[active]} key={epoch}>
+      {variants.map((variant, index) => (
+        <div key={variant} hidden={active !== index}>
+          <TextLoader text="Loading..." loading variant={variant} />
+        </div>
+      ))}
+    </div>
+  );
+}
 export default function Studio() {
   const [mode, setMode] = useState("drop");
   useEffect(() => {
@@ -10,7 +43,7 @@ export default function Studio() {
   const collection: Variant[] = ["drop", "dot", "scramble", "underline"];
   return (
     <main className={`studio ${mode}`} data-ready={mode}>
-      {mode !== "drop" && mode !== "morph" && (
+      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && (
         <header>
           <span className="studio-brand">inkling</span>
           <span>
@@ -34,7 +67,9 @@ export default function Studio() {
         </div>
       ) : (
         <div className="studio-hero">
-          {mode === "morph" ? (
+          {mode === "sequence" ? (
+            <Sequence />
+          ) : mode === "morph" ? (
             <TextLoader text="Loading..." loading variant="morph" />
           ) : (
             <TextLoader
@@ -45,7 +80,7 @@ export default function Studio() {
           )}
         </div>
       )}
-      {mode !== "drop" && mode !== "morph" && (
+      {mode !== "drop" && mode !== "morph" && mode !== "sequence" && (
         <footer>
           <span>Loading, inside the letters.</span>
           <span>React + CSS ↗</span>
