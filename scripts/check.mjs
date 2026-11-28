@@ -12,31 +12,20 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 const origin = process.env.CAPTURE_URL || "http://127.0.0.1:5176";
 await page.goto(origin);
-assert.equal(await page.locator(".tile").count(), 4);
-await page.getByRole("button", { name: "Next", exact: true }).click();
-assert.equal(await page.locator(".tile").count(), 4);
-await page.getByRole("button", { name: "Next", exact: true }).click();
-assert.equal(await page.locator(".tile").count(), 4);
-await page.getByRole("button", { name: "Previous", exact: true }).click();
-await page.getByRole("button", { name: "Previous", exact: true }).click();
-await page.getByLabel("Preview text").fill("Saving");
-assert.equal(
-  await page.locator(".text-loader-label").first().textContent(),
-  "Saving",
-);
-await page.getByRole("button", { name: "Pause", exact: true }).click();
-assert.equal(await page.locator("[aria-busy=true]").count(), 0);
-await page.getByRole("button", { name: "Play", exact: true }).click();
-await page.getByRole("button", { name: "Copy component", exact: true }).click();
-assert.match(
-  await page.evaluate(() => navigator.clipboard.readText()),
-  /export function TextLoader/,
-);
-await page.getByRole("button", { name: "Copy CSS", exact: true }).click();
-assert.match(
-  await page.evaluate(() => navigator.clipboard.readText()),
-  /prefers-reduced-motion/,
-);
+await page.setViewportSize({ width: 1440, height: 1080 });
+assert.equal(await page.locator(".preview").count(), 12);
+assert.equal(await page.locator("header, footer, h1, h2, input, nav").count(), 0);
+assert.equal(await page.locator(".preview").evaluateAll(elements => elements.filter(el => {
+  const box = el.getBoundingClientRect();
+  return box.top >= 0 && box.bottom <= innerHeight;
+}).length), 4);
+for (const variant of ["goo", "morph", "ripple"]) {
+  await page.getByRole("button", { name: `Copy AI integration prompt for ${variant} loader`, exact: true }).click();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(prompt.includes(`variant="${variant}"`));
+  assert.ok(prompt.includes("https://github.com/e-munn/text-loaders"));
+}
+await page.evaluate(() => scrollTo(0, 0));
 await page.setViewportSize({ width: 390, height: 844 });
 assert.equal(
   await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -55,6 +44,6 @@ await page.setViewportSize({ width: 1440, height: 1100 });
 await page.screenshot({ path: "media/demo-desktop.png", fullPage: false });
 assert.deepEqual(errors, []);
 console.log(
-  "PASS: 12 variants across three pages, custom text, pause/play, component/CSS clipboard, mobile overflow, reduced motion, no runtime errors",
+  "PASS: loaders-only gallery, four visible desktop loaders, per-variant AI prompt clipboard, mobile overflow, reduced motion, no runtime errors",
 );
 await browser.close();
